@@ -1,6 +1,6 @@
 # Browser specs companion
 
-> **The extension’s source has moved to [w3c/browser-specs](https://github.com/w3c/browser-specs/tree/main/extension).** Open issues and PRs there. This repository still runs the releases and the website.
+> **The extension’s source has moved to [browser-specs/browser-specs.github.io](https://github.com/browser-specs/browser-specs.github.io/tree/main/extension).** Open issues and PRs there. This repository still runs the releases and the website.
 
 A browser extension for reading web specs. On any spec — from W3C, WHATWG, or another standards body — it shows a detailed “cheatsheet” of all that’s known about it:
 
