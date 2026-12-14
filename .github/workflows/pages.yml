@@ -1,11 +1,10 @@
 name: Pages
 
 # Publishes https://sideshowbarker.net/web-specs-companion/, whose pages send visitors to the extension's page at
-# https://browser-specs.github.io/extension/. It also serves the browser-support, MDN, Can I Use, and test-results
-# files the extension fetches, built from the latest BCD, mdn/content, caniuse-db, web-features, and wpt.fyi runs. So,
-# the workflow runs after each release and every hour, and an hourly run deploys only when the pages or one of those
-# files has changed. And since browser-specs.github.io is built from those files too, each run then asks that site's
-# Pages workflow to build.
+# https://browser-specs.github.io/extension/. It also serves the browser-support, MDN, Can I Use, and test-results files
+# that versions 1.2.0 and earlier of the extension fetch, built from the latest BCD, mdn/content, caniuse-db, web-
+# features, and wpt.fyi runs. Later versions fetch them from browser-specs.github.io, which builds its own. So, the
+# workflow runs every hour, and an hourly run deploys only when the pages or one of those files has changed.
 
 on:
   push:
@@ -103,17 +102,3 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
-
-  # Runs after this run's deploy, or after it finds nothing to deploy, so browser-specs.github.io's build reads the
-  # files this run published. It needs a token that can start workflows in browser-specs/browser-specs.github.io, in
-  # the BROWSER_SPECS_DISPATCH_TOKEN secret; without one, the job does nothing.
-  notify:
-    needs: [build, deploy]
-    if: ${{ !cancelled() && needs.build.result == 'success' && needs.deploy.result != 'failure' }}
-    runs-on: ubuntu-latest
-    env:
-      GH_TOKEN: ${{ secrets.BROWSER_SPECS_DISPATCH_TOKEN }}
-    steps:
-      - name: Ask browser-specs.github.io to build
-        if: env.GH_TOKEN != ''
-        run: gh workflow run pages.yml --repo browser-specs/browser-specs.github.io -f trigger=wsc
