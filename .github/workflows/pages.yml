@@ -1,12 +1,11 @@
 name: Pages
 
-# Publishes the site in site/ to https://sideshowbarker.net/web-specs-companion/. Its install steps link to the latest
-# release's zip (or, while the repo has no release, the zip of the version in package.json), and switch to the store
-# pages once Firefox Add-ons and the Chrome Web Store list the extension. And it serves the browser-support, MDN, Can I
-# Use, and test-results files the extension fetches, built from the latest BCD, mdn/content, caniuse-db, web-features,
-# and wpt.fyi runs. So, the workflow also runs after each release and every hour, and an hourly run deploys only when
-# the page or one of those files has changed. browser-specs.github.io is built from those files too, so each run then
-# asks that site's Pages workflow to build.
+# Publishes https://sideshowbarker.net/web-specs-companion/, whose pages send visitors to the extension's page at
+# https://browser-specs.github.io/extension/. It also serves the browser-support, MDN, Can I Use, and test-results
+# files the extension fetches, built from the latest BCD, mdn/content, caniuse-db, web-features, and wpt.fyi runs. So,
+# the workflow runs after each release and every hour, and an hourly run deploys only when the pages or one of those
+# files has changed. And since browser-specs.github.io is built from those files too, each run then asks that site's
+# Pages workflow to build.
 
 on:
   push:
@@ -55,6 +54,23 @@ jobs:
         run: |
           tag=$(gh release list --repo "$GITHUB_REPOSITORY" --json tagName,isLatest --jq '.[] | select(.isLatest) | .tagName')
           SITE_VERSION=${tag#v} npm run site
+      - name: Send the pages to the extension's new home
+        run: |
+          redirect() {
+            cat > "$1" <<EOF
+          <!DOCTYPE html>
+          <html lang="en">
+          <meta charset="utf-8">
+          <title>Browser specs companion</title>
+          <meta name="robots" content="noindex">
+          <link rel="canonical" href="$2">
+          <meta http-equiv="refresh" content="0; url=$2">
+          <script>location.replace('$2' + location.hash);</script>
+          <p>Browser specs companion has moved to <a href="$2">$2</a>.</p>
+          EOF
+          }
+          redirect _site/index.html https://browser-specs.github.io/extension/
+          redirect _site/privacy/index.html https://browser-specs.github.io/extension/privacy/
       - name: Compare the site with the deployed one
         id: compare
         run: |
